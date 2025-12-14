@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLAYY.OS Ultimate</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            /* --- COLOR PALETTE --- */
+            --bg-body: #000000;
+            --bg-layer-1: #0A0A0A;
+            --bg-layer-2: #141414;
+            --bg-input: #1F1F1F;
+            
+            --accent-primary: #FF4D00;
+            --accent-glow: rgba(255, 77, 0, 0.5);
+            --accent-dim: rgba(255, 77, 0, 0.15);
+            
+            --text-main: #FFFFFF;
+            --text-sec: #989898;
+            --text-ter: #555555;
+
+            /* --- GLASS SYSTEM --- */
+            --glass-nav: rgba(10, 10, 10, 0.85);
+            --glass-header: rgba(0, 0, 0, 0.7);
+            --glass-card: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shine: rgba(255, 255, 255, 0.05);
+            
+            /* --- ANIMATION --- */
+            --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; user-select: none; }
+        
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            display: flex; justify-content: center;
+        }
+
+        /* --- APP SHELL --- */
+        #app {
+            width: 100%; max-width: 440px; height: 100%;
+            background: var(--bg-body); position: relative;
+            box-shadow: 0 0 100px rgba(255, 77, 0, 0.05);
+            overflow: hidden;
+        }
+
+        /* --- HEADER (DYNAMIC) --- */
+        .header {
+            position: absolute; top: 0; left: 0; right: 0; height: 60px;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 20px;
+            z-index: 100; background: var(--glass-header); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: transform 0.3s ease;
+        }
+        .header-title { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+        .logo-box { width: 28px; height: 28px; background: var(--accent-primary); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 16px; }
+        .header-icons { display: flex; gap: 20px; }
+        .icon { width: 24px; height: 24px; stroke: white; stroke-width: 2; fill: none; cursor: pointer; }
+
+        /* --- NAVIGATION --- */
+        .tab-bar {
+            position: absolute; bottom: 0; width: 100%; height: 85px;
+            background: var(--glass-nav); backdrop-filter: blur(30px);
+            border-top: 1px solid var(--glass-border);
+            display: flex; justify-content: space-around; padding-top: 16px;
+            z-index: 200;
+        }
+        .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #666; transition: 0.2s; cursor: pointer; }
+        .tab-btn.active { color: white; transform: scale(1.05); }
+        .tab-btn.active svg { stroke: var(--accent-primary); filter: drop-shadow(0 0 8px var(--accent-glow)); }
+        .tab-icon { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2; fill: none; }
+        .tab-label { font-size: 10px; font-weight: 600; }
+
+        .fab {
+            position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            width: 56px; height: 56px; background: var(--accent-primary); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 30px var(--accent-glow); border: 4px solid #000;
+            z-index: 201; cursor: pointer;
+        }
+
+        /* --- VIEWS CONTAINER --- */
+        .view-container {
+            width: 100%; height: 100%; position: relative;
+        }
+        
+        .view {
+            position: absolute; inset: 0;
+            padding-top: 60px; padding-bottom: 90px;
+            overflow-y: auto; scroll-behavior: smooth;
+            transition: opacity 0.3s var(--ease-ios), transform 0.3s var(--ease-ios);
+            opacity: 0; transform: scale(0.98); pointer-events: none;
+            background: var(--bg-body);
+        }
+        .view.active { opacity: 1; transform: scale(1); pointer-events: auto; z-index: 10; }
+        .view::-webkit-scrollbar { display: none; }
+
+        /* ================= SECTIONS ================= */
+
+        /* 1. FEED VIEW */
+        .stories-rail { display: flex; gap: 15px; padding: 15px 20px; overflow-x: auto; flex-shrink: 0; }
+        .stories-rail::-webkit-scrollbar { display: none; }
+        .story { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; width: 64px; }
+        .story-ring { width: 64px; height: 64px; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, var(--accent-primary), #A020F0); position: relative; }
+        .story-ring.live { background: linear-gradient(135deg, #FF0000, #FF8800); animation: pulse 2s infinite; }
+        .story img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #000; object-fit: cover; }
+        .story-name { font-size: 10px; color: var(--text-sec); text-align: center; }
+
+        .card-feed { margin-bottom: 2px; position: relative; background: #111; }
+        .card-media { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+        .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent 50%); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; pointer-events: none; }
+        .card-actions { pointer-events: auto; display: flex; gap: 12px; margin-top: 10px; }
+        .glass-pill { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; border: 1px solid var(--glass-border); }
+
+        /* 2. INBOX VIEW (Telegram Style) */
+        .chat-list { padding: 10px 0; }
+        .chat-item { 
+            display: flex; gap: 15px; padding: 12px 20px; 
+            border-bottom: 1px solid var(--glass-border); cursor: pointer; transition: background 0.2s; 
+        }
+        .chat-item:active { background: var(--bg-layer-2); }
+        .chat-avatar { width: 50px; height: 50px; border-radius: 50%; position: relative; flex-shrink: 0; }
+        .chat-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .chat-badge { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; background: #4CAF50; border: 2px solid #000; border-radius: 50%; }
+        .chat-info { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+        .chat-top { display: flex; justify-content: space-between; align-items: center; }
+        .chat-name { font-weight: 700; font-size: 15px; }
+        .chat-time { font-size: 12px; color: var(--text-sec); }
+        .chat-preview { font-size: 13px; color: var(--text-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+        .chat-unread { background: var(--accent-primary); color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 700; }
+
+        /* 3. PROFILE VIEW (Spotify/Insta Hybrid) */
+        .profile-header { position: relative; height: 280px; }
+        .cover-image { width: 100%; height: 180px; object-fit: cover; mask-image: linear-gradient(to bottom, black 50%, transparent 100%); }
+        .profile-data { position: absolute; bottom: 0; left: 0; width: 100%; padding: 0 20px; display: flex; flex-direction: column; align-items: center; }
+        .profile-pic { width: 100px; height: 100px; border-radius: 50%; border: 4px solid #000; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 12px; }
+        .profile-name { font-size: 24px; font-weight: 900; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .verified { color: var(--accent-primary); width: 18px; height: 18px; }
+        .profile-tag { font-size: 13px; color: var(--text-sec); margin-bottom: 16px; }
+        
+        .profile-stats { display: flex; gap: 30px; margin-bottom: 20px; }
+        .stat-box { text-align: center; }
+        .stat-num { font-size: 18px; font-weight: 800; display: block; }
+        .stat-lbl { font-size: 11px; color: var(--text-sec); text-transform: uppercase; }
+
+        .profile-tabs { display: flex; width: 100%; border-bottom: 1px solid var(--glass-border); margin-bottom: 20px; }
+        .p-tab { flex: 1; text-align: center; padding: 12px; font-size: 13px; font-weight: 600; color: var(--text-sec); cursor: pointer; position: relative; }
+        .p-tab.active { color: white; }
+        .p-tab.active::after { content: ''; position: absolute; bottom: 0; left: 20%; width: 60%; height: 2px; background: var(--accent-primary); border-radius: 2px; }
+
+        .grid-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 0 2px; }
+        .grid-item { aspect-ratio: 1; background: #222; position: relative; }
+        .grid-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- CHAT ROOM (Overlay) --- */
+        #view-chatroom { 
+            background: #000; padding: 0; z-index: 3000; transform: translateX(100%); transition: transform 0.3s var(--ease-ios); 
+            display: flex; flex-direction: column;
+        }
+        #view-chatroom.open { transform: translateX(0); }
+        .chat-header { height: 60px; background: var(--glass-nav); display: flex; align-items: center; padding: 0 15px; border-bottom: 1px solid var(--glass-border); gap: 15px; flex-shrink: 0;}
+        .back-btn { width: 24px; height: 24px; stroke: white; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .msg { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; position: relative; }
+        .msg.me { align-self: flex-end; background: var(--accent-primary); color: white; border-bottom-right-radius: 4px; }
+        .msg.them { align-self: flex-start; background: #222; color: #ddd; border-bottom-left-radius: 4px; }
+        .msg-time { font-size: 9px; opacity: 0.7; text-align: right; margin-top: 4px; display: block; }
+        .chat-input-area { height: 70px; background: #111; display: flex; align-items: center; padding: 0 15px; gap: 10px; border-top: 1px solid var(--glass-border); flex-shrink: 0; }
+        .chat-input { flex: 1; height: 40px; background: #222; border: none; border-radius: 20px; padding: 0 15px; color: white; font-family: inherit; }
+        
+        /* --- MINI PLAYER (Global) --- */
+        .global-player {
+            position: absolute; bottom: 86px; left: 10px; right: 10px;
+            height: 60px; background: rgba(30,30,30,0.9); backdrop-filter: blur(15px);
+            border-radius: 12px; border: 1px solid var(--glass-border);
+            display: flex; align-items: center; padding: 0 12px;
+            z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.4s var(--ease-ios), opacity 0.4s;
+            opacity: 0; transform: translateY(20px); pointer-events: none;
+        }
+        .global-player.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .gp-thumb { width: 40px; height: 40px; border-radius: 6px; background: #444; margin-right: 12px; object-fit: cover; animation: spin 5s linear infinite paused; }
+        .gp-thumb.playing { animation-play-state: running; }
+        .gp-info { flex: 1; overflow: hidden; }
+        .gp-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gp-artist { font-size: 11px; color: var(--text-sec); }
+        .gp-ctrl { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; stroke: white; }
+
+        @keyframes spin { 100% {transform: rotate(360deg);} }
+        @keyframes pulse { 0% {box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4);} 70% {box-shadow: 0 0 0 6px rgba(255, 0, 0, 0);} 100% {box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);} }
+
+        /* --- NFT EVENT CARD (Bombo Style) --- */
+        .event-card {
+            width: 100%; height: 220px; border-radius: 20px; overflow: hidden; position: relative; margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+        }
+        .event-bg { width: 100%; height: 100%; object-fit: cover; }
+        .event-overlay { position: absolute; inset: 0; background: linear-gradient(to top, #000 10%, transparent 80%); padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; }
+        .event-badge { position: absolute; top: 15px; right: 15px; background: #fff; color: #000; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 11px; box-shadow: 0 5px 15px rgba(255,255,255,0.3); }
+        .event-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .event-meta { font-size: 12px; color: #ccc; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .event-cta { width: 100%; background: var(--accent-primary); border: none; padding: 10px; border-radius: 10px; color: white; font-weight: 700; font-size: 13px; text-transform: uppercase; }
+
+        /* --- MISC --- */
+        .filters-rail { padding: 15px 20px; display: flex; gap: 8px; overflow-x: auto; }
+        .pill { padding: 6px 14px; background: #1a1a1a; border-radius: 20px; font-size: 12px; color: #aaa; white-space: nowrap; border: 1px solid #333; }
+        .pill.active { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
+
+        .hidden { display: none; }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+
+    <header class="header">
+        <div class="header-title">
+            <div class="logo-box">P</div>
+            PLAYY.
+        </div>
+        <div class="header-icons">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <div style="position:relative;">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <div style="position:absolute; top:-2px; right:0; width:8px; height:8px; background:var(--accent-primary); border-radius:50%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="view-container">
+
+        <div id="view-feed" class="view active">
+            
+            <div class="filters-rail">
+                <div class="pill active">For You</div><div class="pill">Music</div><div class="pill">Events</div><div class="pill">Live</div><div class="pill">NFTs</div>
+            </div>
+
+            <div class="stories-rail">
+                <div class="story" onclick="openStory('Live')"><div class="story-ring live"><img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=100"></div><span class="story-name">Live</span></div>
+                <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=100"></div><span class="story-name">Peggy</span></div>
+                <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100"></div><span class="story-name">Skrillex</span></div>
+                <div class="story"><div class="story-ring live"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100"></div><span class="story-name">BoilerRoom</span></div>
+            </div>
+
+            <div style="padding-bottom: 20px;">
+                
+                <div class="card-feed">
+                    <video class="card-media" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1514525253440-b39345208668">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-concert-crowd-raising-their-hands-42721-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="card-overlay">
+                        <h2 style="font-size: 24px; font-weight: 800; line-height: 1.1; margin-bottom: 10px;">Electric Dreams: The 2025 Tour Kickoff</h2>
+                        <div class="card-actions">
+                            <div class="glass-pill" onclick="togglePlayer('Electric Dreams', 'Festival Mix')">▶ Play Now</div>
+                            <div class="glass-pill">♥ 52K</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding: 20px 20px 0 20px;">
+                    <h3 style="margin-bottom: 15px; font-size: 18px; font-weight: 700;">Upcoming Drops</h3>
+                    <div class="event-card">
+                        <img class="event-bg" src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600">
+                        <div class="event-badge">NFT TICKET</div>
+                        <div class="event-overlay">
+                            <div class="event-title">Golden Circle: London</div>
+                            <div class="event-meta">🗓 Oct 12 • ⏰ 22:00 • 💎 0.05 ETH</div>
+                            <button class="event-cta">Mint Ticket</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="view-inbox" class="view">
+            <h2 style="padding: 10px 20px 5px 20px; font-size: 24px;">Messages</h2>
+            <div class="chat-list">
+                <div class="chat-item" onclick="openChat('Peggy Gou', 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=100')">
+                    <div class="chat-avatar"><img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=100"><div class="chat-badge"></div></div>
+                    <div class="chat-info">
+                        <div class="chat-top"><span class="chat-name">Peggy Gou</span><span class="chat-time">10:42</span></div>
+                        <div class="chat-top"><span class="chat-preview" style="color:white;">Sent you a track: "Nanana (Edit)"</span><span class="chat-unread">2</span></div>
+                    </div>
+                </div>
+                <div class="chat-item" onclick="openChat('Fred again..', 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100')">
+                    <div class="chat-avatar"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100"></div>
+                    <div class="chat-info">
+                        <div class="chat-top"><span class="chat-name">Fred again..</span><span class="chat-time">Yesterday</span></div>
+                        <div class="chat-preview">Are we still on for the studio session?</div>
+                    </div>
+                </div>
+                <div class="chat-item">
+                    <div class="chat-avatar"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100"></div>
+                    <div class="chat-info">
+                        <div class="chat-top"><span class="chat-name">Bella Hadid</span><span class="chat-time">Mon</span></div>
+                        <div class="chat-preview">Loved the set last night! 🔥</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-profile" class="view" style="padding-top: 0;">
+            <div class="profile-header">
+                <img class="cover-image" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800">
+                <div class="profile-data">
+                    <img class="profile-pic" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200">
+                    <h1 class="profile-name">Alex Sound <svg class="verified" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></h1>
+                    <span class="profile-tag">Producer • DJ • London</span>
+                    
+                    <div class="profile-stats">
+                        <div class="stat-box"><span class="stat-num">1.2M</span><span class="stat-lbl">Followers</span></div>
+                        <div class="stat-box"><span class="stat-num">45</span><span class="stat-lbl">Releases</span></div>
+                        <div class="stat-box"><span class="stat-num">12</span><span class="stat-lbl">Events</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-tabs">
+                <div class="p-tab active">Tracks</div>
+                <div class="p-tab">NFTs</div>
+                <div class="p-tab">About</div>
+            </div>
+
+            <div class="grid-content">
+                <div class="grid-item"><img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=200"></div>
+                <div class="grid-item"><img src="https://images.unsplash.com/photo-1598653222000-6b7b7a552625?auto=format&fit=crop&w=200"></div>
+                <div class="grid-item"><img src="https://images.unsplash.com/photo-1493225255756-d9584f8606e9?auto=format&fit=crop&w=200"></div>
+                <div class="grid-item"><img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=200"></div>
+                <div class="grid-item"><img src="https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=200"></div>
+                <div class="grid-item"><img src="https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=200"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="global-player" id="global-player">
+        <img src="https://images.unsplash.com/photo-1493225255756-d9584f8606e9" class="gp-thumb" id="gp-thumb">
+        <div class="gp-info">
+            <div class="gp-title" id="gp-title">Select a track</div>
+            <div class="gp-artist" id="gp-artist">PLAYY.Music</div>
+        </div>
+        <div class="gp-ctrl" onclick="togglePlayPause()">
+            <svg id="play-icon" viewBox="0 0 24 24" fill="white" width="24" height="24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+    </div>
+
+    <div id="view-chatroom">
+        <div class="chat-header">
+            <svg class="back-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" onclick="closeChat()"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <img id="chat-head-img" src="" style="width:36px; height:36px; border-radius:50%;">
+            <div style="font-weight:700;" id="chat-head-name">Name</div>
+        </div>
+        <div class="chat-messages">
+            <div class="msg them">Hey! Are you coming to the show tonight? <span class="msg-time">10:30</span></div>
+            <div class="msg me">Absolutely! Wouldn't miss it for the world. 🚀 <span class="msg-time">10:32</span></div>
+            <div class="msg them">Awesome. I put you on the guest list +1. <span class="msg-time">10:35</span></div>
+            <div class="msg me">You're the best! See you there. <span class="msg-time">10:36</span></div>
+        </div>
+        <div class="chat-input-area">
+            <div style="font-size:20px;">📎</div>
+            <input type="text" class="chat-input" placeholder="Message...">
+            <div style="color:var(--accent-primary); font-weight:700;">➤</div>
+        </div>
+    </div>
+
+    <nav class="tab-bar">
+        <div class="tab-btn active" onclick="switchView('view-feed', this)">
+            <svg class="tab-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span class="tab-label">Home</span>
+        </div>
+        <div class="tab-btn" onclick="switchView('view-inbox', this)">
+            <svg class="tab-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span class="tab-label">Inbox</span>
+        </div>
+        <div style="width: 40px;"></div> <div class="tab-btn" onclick="alert('Search Feature')">
+            <svg class="tab-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span class="tab-label">Explore</span>
+        </div>
+        <div class="tab-btn" onclick="switchView('view-profile', this)">
+            <svg class="tab-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span class="tab-label">Profile</span>
+        </div>
+        
+        <div class="fab" onclick="togglePlayer('New Creation', 'Draft Mode')">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </div>
+    </nav>
+
+</div>
+
+<script>
+    // --- ROUTER LOGIC ---
+    function switchView(viewId, btnElement) {
+        // Switch Active View
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        
+        // Switch Active Tab Styling
+        if(btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+    }
+
+    // --- CHAT LOGIC ---
+    const chatRoom = document.getElementById('view-chatroom');
+    
+    function openChat(name, img) {
+        document.getElementById('chat-head-name').innerText = name;
+        document.getElementById('chat-head-img').src = img;
+        chatRoom.classList.add('open');
+    }
+    
+    function closeChat() {
+        chatRoom.classList.remove('open');
+    }
+
+    // --- PLAYER LOGIC ---
+    const player = document.getElementById('global-player');
+    const thumb = document.getElementById('gp-thumb');
+    const titleEl = document.getElementById('gp-title');
+    const artistEl = document.getElementById('gp-artist');
+    const playIcon = document.getElementById('play-icon');
+    let isPlaying = false;
+
+    function togglePlayer(title, artist) {
+        if(title) {
+            titleEl.innerText = title;
+            artistEl.innerText = artist;
+            player.classList.add('visible');
+            isPlaying = true;
+        } else {
+            // Just toggle state
+            isPlaying = !isPlaying;
+        }
+        updatePlayerUI();
+    }
+
+    function togglePlayPause() {
+        isPlaying = !isPlaying;
+        updatePlayerUI();
+    }
+
+    function updatePlayerUI() {
+        if (isPlaying) {
+            thumb.classList.add('playing');
+            // Change icon to Pause
+            playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        } else {
+            thumb.classList.remove('playing');
+            // Change icon to Play
+            playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        }
+    }
+
+</script>
+
+</body>
+</html>
